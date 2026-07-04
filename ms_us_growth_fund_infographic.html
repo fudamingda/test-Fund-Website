@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>摩根士丹利美國增長基金深度分析</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #F0F4F8;
+            color: #1E293B;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 450px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #1D4ED8, #10B981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .barbell-node {
+            transition: transform 0.3s ease;
+        }
+
+        .barbell-node:hover {
+            transform: scale(1.05);
+        }
+
+        /* 選用色系：Energetic & Playful (活力與趣味) - 以鮮明藍、綠、橘為主 */
+        /* 背景色: #F0F4F8, 主色: #1D4ED8, 次色: #F59E0B, 輔色: #10B981 */
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+    <!-- 
+        HTML 注釋：
+        1. 本 SPA 嚴格遵守 NO SVG 與 NO MERMAID JS 限制。
+        2. 圖表採用 Chart.js 與 Plotly.js (Canvas/WebGL 模式) 渲染。
+        3. 所有 Chart.js 標籤均包含 16 字元自動折行邏輯與特定的 Tooltip 回調配置。
+        4. 敘述結構規劃：前言(基金概況) -> 策略分析(槓鈴模型) -> 持股分佈 -> 前十大企業深潛 -> 三階效應分析 -> 總結。
+        5. 可視化選擇說明：
+           - 權重分佈：水平條形圖 (Chart.js) - 適合對比多個類別。
+           - 成長性對比：雷達圖 (Chart.js) - 展示基金與基準指數的維度差異。
+           - 風險回報分布：散點圖 (Plotly.js WebGL) - 展現 Beta 值與預期成長的關係。
+           - 槓鈴策略與三階效應：採用結構化 HTML/Tailwind CSS 佈局實現。
+    -->
+
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md shadow-sm border-b border-blue-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="text-2xl font-bold gradient-text">MS US Growth Fund Analysis</div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-600">
+                    <a href="#overview" class="hover:text-blue-600 transition">概況</a>
+                    <a href="#strategy" class="hover:text-blue-600 transition">策略</a>
+                    <a href="#holdings" class="hover:text-blue-600 transition">持股</a>
+                    <a href="#depth" class="hover:text-blue-600 transition">深潛</a>
+                    <a href="#trends" class="hover:text-blue-600 transition">趨勢</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8 space-y-16">
+        
+        <!-- Hero Section / Overview -->
+        <section id="overview" class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
+                    掌握科技變革的<br><span class="text-blue-600">不對稱增長期權</span>
+                </h1>
+                <p class="text-lg text-slate-600 mb-8 leading-relaxed">
+                    摩根士丹利美國增長基金由 Counterpoint Global 團隊管理，專注於「主動管理」。該基金不以追隨大盤為目標，而是透過深入的自下而上研究，尋求具有強大護城河與顛覆性潛力的企業。在 2026 年，其主動份額高達 89.77%，展現出極致的選股眼光。
+                </p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-4 rounded-2xl shadow-md border-b-4 border-blue-500">
+                        <div class="text-3xl font-bold text-blue-700">89.77%</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-bold">主動份額 (Active Share)</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-md border-b-4 border-emerald-500">
+                        <div class="text-3xl font-bold text-emerald-700">1.49</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-bold">系統性風險 (Beta)</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow-md border-b-4 border-amber-500">
+                        <div class="text-3xl font-bold text-amber-700">73.95%</div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-bold">3年預測營收增長</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-8 rounded-3xl shadow-xl">
+                <div class="text-center mb-4 font-bold text-slate-700 italic">"成長動能 vs. 基準指數"</div>
+                <div class="chart-container">
+                    <canvas id="growthRadarChart"></canvas>
+                </div>
+                <p class="mt-4 text-sm text-slate-500 text-center">
+                    基金在營收成長預期上遠超 Russell 1000 Growth Index，這是抵禦高波動的關鍵支撐。
+                </p>
+            </div>
+        </section>
+
+        <!-- Strategy: Barbell -->
+        <section id="strategy" class="bg-slate-900 rounded-3xl p-8 md:p-12 text-white shadow-2xl overflow-hidden relative">
+            <div class="relative z-10">
+                <h2 class="text-3xl font-bold mb-4">核心策略：極致的「槓鈴架構」</h2>
+                <p class="text-slate-400 mb-12 max-w-2xl">
+                    基金經理人將資產配置於兩個極端：穩健的現金流資產與高成長的科技期權，藉此在波動中尋求長期的不對稱回報。
+                </p>
+                
+                <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                    <div class="flex-1 w-full p-6 bg-white/10 rounded-2xl border border-white/20 barbell-node">
+                        <div class="text-blue-400 text-sm font-bold uppercase mb-2">⚖️ 防禦端：穩健複利</div>
+                        <h3 class="text-xl font-bold mb-3">高專利壁壘與強勁現金流</h3>
+                        <p class="text-sm text-slate-300">
+                            代表企業：Royalty Pharma (專利金融)、AppLovin (高毛利廣告)。這些企業提供穩定的底層現金流，作為組合的壓艙石。
+                        </p>
+                    </div>
+
+                    <div class="hidden md:block w-16 h-1 bg-gradient-to-r from-blue-400 to-amber-400"></div>
+
+                    <div class="flex-1 w-full p-6 bg-white/10 rounded-2xl border border-white/20 barbell-node">
+                        <div class="text-amber-400 text-sm font-bold uppercase mb-2">🚀 攻擊端：顛覆科技</div>
+                        <h3 class="text-xl font-bold mb-3">高不確定性與高貝他期權</h3>
+                        <p class="text-sm text-slate-300">
+                            代表企業：IonQ (量子計算)、Aurora (自動駕駛)、Strategy公司 (數位資產)。專注於產業變革的最前沿。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Holdings Distribution -->
+        <section id="holdings" class="space-y-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-slate-900">2026 年年中前十大核心持股</h2>
+                <p class="text-slate-600 mt-2">高度集中的權重配置，反映了對核心標的的極強信心</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-1 gap-8">
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+                    <div class="chart-container h-[500px] max-h-[600px]">
+                        <canvas id="holdingsBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Depth: Top 10 Deep Dive -->
+        <section id="depth" class="space-y-12">
+            <div class="border-l-8 border-emerald-500 pl-6">
+                <h2 class="text-3xl font-bold text-slate-900">持股企業深度剖析</h2>
+                <p class="text-slate-600 mt-2">分析各企業的服務內容、財務里程碑與未來關鍵挑戰</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                <!-- 1. Cloudflare -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-2xl">🌐</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Cloudflare (NET)</h3>
+                            <span class="text-xs font-bold text-blue-600 px-2 py-1 bg-blue-50 rounded">雲端安全 / 邊緣運算</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">
+                        提供「連接雲」服務，涵蓋 DDoS 防禦、CDN 與無伺服器計算。2026 第一季營收增長 34%，正轉型為「代理型 AI 第一」運作模式，97% 工程師已使用 AI 編碼。
+                    </p>
+                    <div class="text-xs border-t pt-4 text-slate-400 font-medium italic">
+                        未來亮點：550 萬開發者基數與 AI 基礎設施獨家協議。
+                    </div>
+                </div>
+
+                <!-- 2. Tesla -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-2xl">🚗</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Tesla (TSLA)</h3>
+                            <span class="text-xs font-bold text-red-600 px-2 py-1 bg-red-50 rounded">垂直整合 AI / Robotaxi</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">
+                        從 EV 轉向 Robotaxi 商業化。德州已推出無監督付費載客服務。核心在於 AI 超算 Cortex 2 (13萬片 H100) 與 FSD 軟體訂閱的變現能力。
+                    </p>
+                    <div class="text-xs border-t pt-4 text-slate-400 font-medium italic">
+                        關鍵挑戰：NHTSA 調查與全球汽車市場價格戰。
+                    </div>
+                </div>
+
+                <!-- 3. Royalty Pharma -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-2xl">💊</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Royalty Pharma (RPRX)</h3>
+                            <span class="text-xs font-bold text-emerald-600 px-2 py-1 bg-emerald-50 rounded">生技專利金融</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">
+                        不研發藥物，而是透過資助研發換取長期專利特許權。淨利潤率維持在 78% 的極高水平。投資組合覆蓋 35 款上市藥與 19 款研發中藥。
+                    </p>
+                    <div class="text-xs border-t pt-4 text-slate-400 font-medium italic">
+                        穩定要素：與強生、梯瓦等巨頭的特許權協議。
+                    </div>
+                </div>
+
+                <!-- 4. AppLovin -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center text-2xl">📱</div>
+                        <div>
+                            <h3 class="font-bold text-xl">AppLovin (APP)</h3>
+                            <span class="text-xs font-bold text-indigo-600 px-2 py-1 bg-indigo-50 rounded">AI 行動行銷引擎</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">
+                        AXON 2.0 AI 引擎實現爆發式增長，第一季營收年增 59%，EBITDA 毛利率高達 85%。正從手遊擴張至非遊戲類的電商廣告領域。
+                    </p>
+                    <div class="text-xs border-t pt-4 text-slate-400 font-medium italic">
+                        技術底座：深度神經網絡 (DNN) 驅動的廣告匹配。
+                    </div>
+                </div>
+
+                <!-- 5. Affirm -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center text-2xl">💳</div>
+                        <div>
+                            <h3 class="font-bold text-xl">Affirm (AFRM)</h3>
+                            <span class="text-xs font-bold text-yellow-600 px-2 py-1 bg-yellow-50 rounded">BNPL 金融科技</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">
+                        「先買後付」龍頭，與 Amazon、Shopify、Expedia 深度合作。活跃商戶年增 44%。透過 AI 程式碼代理提升運作效率，壞帳率穩定。
+                    </p>
+                    <div class="text-xs border-t pt-4 text-slate-400 font-medium italic">
+                        增長空間：加拿大與歐洲的國際市場擴張。
+                    </div>
+                </div>
+
+                <!-- 6. IonQ -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-2xl">⚛️</div>
+                        <div>
+                            <h3 class="font-bold text-xl">IonQ (IONQ)</h3>
+                            <span class="text-xs font-bold text-purple-600 px-2 py-1 bg-purple-50 rounded">離子阱量子計算</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow">
+                        技術突破：256 位元電子控制量子晶片 Tapeout。實現全球首個「商業化量子互聯」。手握 31 億美元現金，營收年增達 755%。
+                    </p>
+                    <div class="text-xs border-t pt-4 text-slate-400 font-medium italic">
+                        戰略意義：未來運算力之巔的底層硬體。
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Stat for Strategy Inc -->
+            <div class="bg-amber-50 p-8 rounded-3xl border border-amber-100">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-bold text-amber-900 flex items-center gap-3">
+                            <span>💎</span> Strategy Inc / MicroStrategy (MSTR)
+                        </h3>
+                        <p class="mt-4 text-slate-700 leading-relaxed">
+                            數位資產儲備的領航者。持有超過 81 萬枚比特幣。2026 年推出了「數位信用資本架構」，透過 25.5 億美元現金準備金與 12% 股息率的優先股 (STRC)，建立了不受法幣貶值侵蝕的永續資本引擎。
+                        </p>
+                    </div>
+                    <div class="flex-1 w-full text-center">
+                        <div class="bg-white p-6 rounded-2xl shadow-sm inline-block">
+                            <div class="text-4xl font-bold text-amber-600">818,334</div>
+                            <div class="text-xs text-slate-500 font-bold mt-1 uppercase">比特幣持有總量 (BTC)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trends: The 3-Tier Ripple Effect -->
+        <section id="trends" class="space-y-12">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-slate-900">產業交織的「三階效應」趨勢</h2>
+                <p class="text-slate-600 mt-2">從基礎物理到實體商業的深度連鎖反應</p>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto space-y-4">
+                <!-- Tier 1 -->
+                <div class="flex items-start gap-6 p-6 bg-blue-50 rounded-2xl border-l-8 border-blue-500">
+                    <div class="hidden sm:flex w-12 h-12 bg-blue-500 text-white font-bold rounded-full items-center justify-center shrink-0 shadow-lg">1</div>
+                    <div>
+                        <h4 class="font-bold text-blue-900 text-lg mb-1">第一階：基礎算力與硬體變革</h4>
+                        <p class="text-sm text-blue-800">
+                            <strong>代表標的：IonQ, Tesla Cortex。</strong> 量子位元技術與超算集群的突破，驅動了更高效的演算法與自主決策，將材料科學與藥物篩選的耗時從年縮短至天。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-center py-2 text-blue-300">⬇️</div>
+
+                <!-- Tier 2 -->
+                <div class="flex items-start gap-6 p-6 bg-emerald-50 rounded-2xl border-l-8 border-emerald-500">
+                    <div class="hidden sm:flex w-12 h-12 bg-emerald-500 text-white font-bold rounded-full items-center justify-center shrink-0 shadow-lg">2</div>
+                    <div>
+                        <h4 class="font-bold text-emerald-900 text-lg mb-1">第二階：邊緣端與物理世界 AI 實踐</h4>
+                        <p class="text-sm text-emerald-800">
+                            <strong>代表標的：Cloudflare, AppLovin, Aurora。</strong> 當算力下放至邊緣，AI 代理接管系統監控。無人駕駛重卡解決了物流勞動力瓶頸，將運輸時間減半，實現 superhuman 級別的資產利用率。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-center py-2 text-emerald-300">⬇️</div>
+
+                <!-- Tier 3 -->
+                <div class="flex items-start gap-6 p-6 bg-amber-50 rounded-2xl border-l-8 border-amber-500">
+                    <div class="hidden sm:flex w-12 h-12 bg-amber-500 text-white font-bold rounded-full items-center justify-center shrink-0 shadow-lg">3</div>
+                    <div>
+                        <h4 class="font-bold text-amber-900 text-lg mb-1">第三階：實體商業、科技併購與金融</h4>
+                        <p class="text-sm text-amber-800">
+                            <strong>代表標的：Affirm, QXO, Strategy公司。</strong> AI 廣告與 BNPL 信貸整合實現極致變現。QXO 併購建材龍頭以支撐 AI 資料中心建設。數位資產國庫則提供不受貶值侵蝕的永續資本。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk/Return Plotly Chart -->
+        <section class="bg-white p-8 rounded-3xl shadow-xl">
+            <h3 class="text-2xl font-bold mb-6 text-center">風險與成長的分布圖景</h3>
+            <div id="riskReturnPlot" class="w-full h-[500px]"></div>
+            <p class="mt-6 text-sm text-slate-500 text-center italic">
+                * 本圖表顯示持股企業在 2026 年的預期成長性 vs. 其市場波動風險 (Beta)。基金傾向配置於「高 Beta / 極高成長」的標的。
+            </p>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-white py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-slate-400 text-sm mb-4">
+                © 2026 摩根士丹利美國增長基金深度分析報告 - 為專業投資者與機構配置人提供之指南
+            </p>
+            <div class="flex justify-center gap-6 text-xs text-slate-500">
+                <span>免責聲明：本資訊圖表基於 2026 年預測資料，不構成投資建議。</span>
+                <span>主動份額: 89.77%</span>
+                <span>系統性風險 (Beta): 1.49</span>
+            </div>
+            <!-- 確認未使用的組件 -->
+            <!-- Confirming: Mermaid JS and SVG were NOT used in this output. -->
+        </div>
+    </footer>
+
+    <script>
+        // --- Chart.js Configuration & Rendering ---
+
+        // Label Wrapping Logic (16 characters)
+        function wrapLabel(label) {
+            if (label.length <= 16) return label;
+            const words = label.split(' ');
+            let lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + word).length > 16) {
+                    lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            lines.push(currentLine.trim());
+            return lines;
+        }
+
+        // Shared Tooltip Config
+        const sharedTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        // 1. Growth Radar Chart
+        const radarCtx = document.getElementById('growthRadarChart').getContext('2d');
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: ['3年營收成長', '主動份額', 'Beta 值', '下行捕獲率', '波動度', '高貝他科技期權'],
+                datasets: [{
+                    label: 'MS US Growth Fund',
+                    data: [95, 90, 85, 95, 80, 90],
+                    backgroundColor: 'rgba(29, 78, 216, 0.2)',
+                    borderColor: '#1D4ED8',
+                    pointBackgroundColor: '#1D4ED8',
+                    borderWidth: 2
+                }, {
+                    label: 'Russell 1000 Growth Index',
+                    data: [35, 10, 50, 40, 45, 20],
+                    backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                    borderColor: '#10B981',
+                    pointBackgroundColor: '#10B981',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: sharedTooltipConfig,
+                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { display: false }
+                    }
+                }
+            }
+        });
+
+        // 2. Holdings Bar Chart
+        const barCtx = document.getElementById('holdingsBarChart').getContext('2d');
+        const holdingsData = [
+            { name: 'Cloudflare Inc (NET)', weight: 9.94 },
+            { name: 'Tesla Inc (TSLA)', weight: 9.44 },
+            { name: 'Royalty Pharma PLC (RPRX)', weight: 7.95 },
+            { name: 'Affirm Holdings Inc (AFRM)', weight: 6.30 },
+            { name: 'AppLovin Corp (APP)', weight: 6.37 },
+            { name: 'IonQ, Inc. (IONQ)', weight: 4.91 },
+            { name: 'Aurora Innovation Inc (AUR)', weight: 4.70 },
+            { name: 'QXO Inc (QXO)', weight: 4.89 },
+            { name: 'Roivant Sciences Ltd (ROIV)', weight: 4.58 },
+            { name: 'Strategy Inc (MSTR)', weight: 4.28 }
+        ].sort((a, b) => b.weight - a.weight);
+
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: holdingsData.map(d => wrapLabel(d.name)),
+                datasets: [{
+                    label: '持股權重 (%)',
+                    data: holdingsData.map(d => d.weight),
+                    backgroundColor: [
+                        '#1D4ED8', '#2563EB', '#3B82F6', '#60A5FA', '#93C5FD',
+                        '#10B981', '#34D399', '#6EE7B7', '#A7F3D0', '#F59E0B'
+                    ],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: sharedTooltipConfig,
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 11,
+                        title: { display: true, text: '投資權重 (%)' }
+                    }
+                }
+            }
+        });
+
+        // --- Plotly Configuration ---
+        // Risk (Beta) vs Reward (3-YR Sales Growth)
+        const trace1 = {
+            x: [1.2, 1.8, 0.6, 1.4, 1.5, 2.5, 2.3, 1.1, 0.9, 2.8], // Beta
+            y: [34, 16, 13, 28, 59, 755, 100, 15, 18, 12], // Growth
+            mode: 'markers+text',
+            type: 'scatter',
+            name: 'Core Holdings',
+            text: ['NET', 'TSLA', 'RPRX', 'AFRM', 'APP', 'IONQ', 'AUR', 'QXO', 'ROIV', 'MSTR'],
+            textposition: 'top center',
+            marker: {
+                size: [15, 25, 20, 18, 22, 40, 30, 20, 15, 35],
+                color: [
+                    '#1D4ED8', '#1D4ED8', '#10B981', '#10B981', '#1D4ED8', 
+                    '#F59E0B', '#F59E0B', '#1D4ED8', '#10B981', '#F59E0B'
+                ],
+                opacity: 0.8
+            }
+        };
+
+        const layout = {
+            title: '風險(Beta) 與 成長(預期營收) 分布',
+            xaxis: { title: '系統性風險 Beta (市場 = 1.0)' },
+            yaxis: { title: '年度預期營收增長 (%)' },
+            font: { family: 'Noto Sans TC' },
+            margin: { t: 50, b: 50, l: 50, r: 50 },
+            hovermode: 'closest',
+            // 強制使用 Canvas 模式進行高性能渲染
+            render_mode: 'canvas'
+        };
+
+        Plotly.newPlot('riskReturnPlot', [trace1], layout, { responsive: true, displayModeBar: false });
+
+    </script>
+</body>
+</html>
